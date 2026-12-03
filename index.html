@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="author" content="Laura Villalba">
+    <title>Contando Estrellas</title>
+    <link rel="icon" type="image/png" href="assets/estrellita.png">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="wrap">
+
+    <canvas id="c" width="960" height="540"></canvas>
+
+    <div class="scr on" id="menu">
+        <div class="bot">
+            <button onclick="play()">JUGAR</button>
+            <button onclick="show('ctl')">CONTROLES</button>
+            <button onclick="show('cred')">CRÉDITOS</button>
+        </div>
+    </div>
+
+    <div class="scr box" id="ctl">
+        <h1>CONTROLES</h1>
+
+        <p>
+            Para desplazarte a la izquierda: A 
+            Para desplazarte a la derecha: D 
+            ESPACIO saltar 
+            <br>
+            Móvil: flechas táctiles y botón de salto
+        </p>
+
+        <p>
+            Recoge estrellas, activa checkpoints y llega hasta el final.
+        </p>
+
+        <button onclick="show('menu')">VOLVER</button>
+    </div>
+
+    <div class="scr box" id="cred">
+        <h1>CRÉDITOS</h1>
+
+        <p>
+            CONTANDO ESTRELLAS<br>
+            Juego creado por: Laura Villalba Machacon<br>
+            IG: lauvw_v
+        </p>
+
+        <button onclick="show('menu')">VOLVER</button>
+    </div>
+
+    <div class="scr" id="over">
+        <h1>GAME OVER</h1>
+
+        <p id="op"></p>
+
+        <div class="bot">
+            <button id="ob" onclick="again()">
+                REINICIAR
+            </button>
+        </div>
+    </div>
+
+    <div class="scr" id="win">
+        <h1>¡VICTORIA!</h1>
+
+        <p id="wp"></p>
+
+        <div class="bot">
+            <button onclick="play()">
+                VOLVER A JUGAR
+            </button>
+
+            <button onclick="show('menu')">
+                VOLVER AL INICIO
+            </button>
+        </div>
+    </div>
+
+</div>
+
+<div id="tc">
+    <div>
+        <button data-k="l">◀</button>
+        <button data-k="r">▶</button>
+    </div>
+
+    <button data-k="j">⤒</button>
+</div>
+
+<script src="js/game.js"></script>
+
+</body>
+</html>
