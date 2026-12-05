@@ -1,4 +1,3 @@
-
 const $ = id => document.getElementById(id);
 const canvas = $('c');
 const g = canvas.getContext('2d');
@@ -237,17 +236,17 @@ function loadLevel(i) {
       if (i && j >= 13 && j <= 15) y = 420;   // tramo plano antes y después de la bifurcación
 
       if (i && j == 14) {
-        // los dos arbustos: uno sólido y otro que se cae a los 0.35 s
+        // los dos arbustos: uno es el correcto y el otro te cuesta una vida
         fork = { x, shown: false };
         addPlatform({ x, y: 330, w, k: 'bush', opt: 1, fake: !swap,
-          lab: swap ? ['☀ Rayito de luz'] : ['Esas noches contigo'] });
-        addPlatform({ x, y: 420, w, k: 'bush', opt: 1, low: 1, fake: swap,
-          lab: swap ? ['Esas noches contigo'] : ['☀ Rayito de luz', 'ft. Paula Koops'] });
+          lab: swap ? ['Rayito de luz'] : ['Esas noches contigo'] });
+        addPlatform({ x, y: 420, w, k: 'bush', opt: 1, fake: swap,
+          lab: swap ? ['Esas noches contigo'] : ['Rayito de luz'] });
       } else {
         addPlatform({ x, y, w, k: kind });
       }
 
-      if (j % 2 == 0) pickups.push({ x: x + w / 2, y: y - 55 });
+      if (j % 2 == 0) pickups.push({ x: x + w / 2, y: y - (i && j == 14 ? 48 : 55) });
       if (j % 9 == 0) checkpoints.push({ x: x + w / 2, y });
       lastX = x + w / 2; lastY = y;
       x += w;
@@ -358,7 +357,7 @@ function startTransition(cb) { transition = { t: 0, cb, done: 0 }; }
 
 function landed(p) {
   if (p.k == 'glass' && p.tm == null) p.tm = 5;          // el cristal se rompe a los 5 s
-  if (p.fake && p.tm == null) p.tm = .35;                // el arbusto falso cae casi al instante
+  if (p.fake) { burst(p.x + p.w / 2, p.y, '#ff4a55', 20); die(); }   // arbusto equivocado: pierdes una vida
   if (p.k == 'star' && !p.got) {
     p.got = 1;
     stars++;
@@ -568,37 +567,33 @@ function drawBackground() {
 }
 
 /* ---------- dibujo: plataformas, checkpoints y meta ---------- */
-// etiqueta de una plataforma; las opciones de la bifurcación llevan un recuadro oscuro
-// y se colocan encima de la cabeza del jugador (la de arriba) o debajo del arbusto (la de abajo)
+// etiqueta de una plataforma; en los arbustos de la bifurcación el nombre va dentro del propio arbusto
 function drawLabel(p) {
   const isStar = p.k == 'star';
-  const size = isStar ? 11 : p.opt ? 15 : 13;
-  const lh = isStar ? 12 : p.opt ? 17 : 14;
   const x = p.x + p.w / 2;
-  const baseline = i => isStar ? p.y + 4 + i * lh
-    : p.low ? p.y + 32 + i * lh
-    : p.y - (p.opt ? 58 : 12) - (p.lab.length - 1 - i) * lh;
-
-  g.font = 'bold ' + size + 'px sans-serif';
   g.textAlign = 'center';
+  g.lineWidth = 3; g.strokeStyle = '#000'; g.fillStyle = '#fff';
 
   if (p.opt) {
-    const tw = Math.max(...p.lab.map(t => g.measureText(t).width)) + 24;
-    const top = baseline(0) - size - 4;
-    roundBox(x - tw / 2, top, tw, p.lab.length * lh + 8, 8);
-    g.fillStyle = 'rgba(0,0,0,.65)'; g.fill();
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.stroke();
+    g.font = 'bold 14px sans-serif';
+    const two = p.lab.length > 1;
+    p.lab.forEach((t, i) => {
+      const yy = p.y + (two ? 17 + i * 14 : 19);
+      g.strokeText(t, x, yy); g.fillText(t, x, yy);
+    });
+    return;
   }
 
-  g.lineWidth = 3; g.strokeStyle = '#000'; g.fillStyle = '#fff';
-  p.lab.forEach((t, i) => { g.strokeText(t, x, baseline(i)); g.fillText(t, x, baseline(i)); });
+  g.font = 'bold ' + (isStar ? 11 : 13) + 'px sans-serif';
+  p.lab.forEach((t, i) => {
+    const yy = isStar ? p.y + 4 + i * 12 : p.y - 12 - (p.lab.length - 1 - i) * 14;
+    g.strokeText(t, x, yy); g.fillText(t, x, yy);
+  });
 }
 
 function drawPlatform(p) {
   if (p.gone) return;
-  const shake = p.fake && p.tm != null ? (rnd() - .5) * 3 : 0;   // tiembla justo antes de caer
   g.save();
-  g.translate(shake, 0);
   const x = p.x, y = p.y, w = p.w;
 
   if (p.k == 'chain') {
@@ -618,7 +613,7 @@ function drawPlatform(p) {
       g.fillText(Math.ceil(p.tm), x + w / 2, y - 8);
     }
   } else if (p.k == 'bush') {
-    g.fillStyle = '#3f9b4a'; g.fillRect(x, y + 4, w, 10);
+    g.fillStyle = '#3f9b4a'; g.fillRect(x, y + 4, w, p.opt ? (p.lab.length > 1 ? 36 : 24) : 10);
     g.fillStyle = '#55bd5e';
     for (let a = x + 14; a < x + w; a += 26) { g.beginPath(); g.arc(a, y + 4, 14, Math.PI, 0); g.fill(); }
     g.fillStyle = '#ffd36b'; g.fillRect(x + 30, y - 2, 3, 3);
@@ -991,6 +986,11 @@ document.addEventListener('visibilitychange', () => {
 });
 addEventListener('blur', () => { keys.l = keys.r = keys.j = 0; });
 addEventListener('contextmenu', e => e.preventDefault());
+
+// Safari de iPhone/iPad ignora user-scalable=no, así que bloqueamos el pellizco a mano
+['gesturestart', 'gesturechange', 'gestureend'].forEach(n =>
+  document.addEventListener(n, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
 // el tamaño de letra de los menús depende del ancho del juego
 const fit = () => { $('wrap').style.fontSize = ($('wrap').clientWidth / 960 * 20) + 'px'; };
