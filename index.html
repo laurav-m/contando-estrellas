@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport"content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
     <meta name="author" content="Laura Villalba">
     <title>Contando Estrellas</title>
     <link rel="icon" type="image/png" href="assets/estrellita.png">
@@ -25,18 +25,20 @@
     <div class="scr box" id="ctl">
         <h1>CONTROLES</h1>
 
-        <h2>Si estas jugando en el PC:</h2>
+        <h2>Si estás jugando en el PC:</h2>
         <p>
-            Para desplazarte a la izquierda: A <br>
-            Para desplazarte a la derecha: D <br>
-            Para saltar usa el ESPACIO  
-        
-        <h2>Si estas jugando en el móvil:</h2>
-        
-            Te saldán tres tipos de botones:<br>
-            ⬅️: Para desplazarse a la izquierda<br>
-            ➡️: Para desplazarse a la derecha<br>
-            ⬆️: Para saltar
+            Para desplazarte a la izquierda: A o ←<br>
+            Para desplazarte a la derecha: D o →<br>
+            Para saltar usa el ESPACIO<br>
+            Para pausar: ESC
+        </p>
+
+        <h2>Si estás jugando en el móvil o la tablet:</h2>
+        <p>
+            Te saldrán tres botones:<br>
+            ◀ : para desplazarte a la izquierda<br>
+            ▶ : para desplazarte a la derecha<br>
+            ▲ : para saltar
         </p>
 
         <p>
@@ -88,13 +90,14 @@
 
 </div>
 
+<!-- botones táctiles: solo se muestran en móvil/tablet mientras se juega -->
 <div id="tc">
-    <div>
-        <button data-k="l">⬅️</button>
-        <button data-k="r">➡️</button>
+    <div class="dir">
+        <button data-k="l" aria-label="Izquierda">&#9664;&#xFE0E;</button>
+        <button data-k="r" aria-label="Derecha">&#9654;&#xFE0E;</button>
     </div>
 
-    <button data-k="j">⬆️</button>
+    <button data-k="j" aria-label="Saltar">&#9650;&#xFE0E;</button>
 </div>
 
 <script src="js/game.js"></script>

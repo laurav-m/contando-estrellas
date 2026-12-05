@@ -14,8 +14,12 @@ body{
     color:var(--fg);
     font-family:"Arial Narrow","Roboto Condensed",Arial,sans-serif;
     overflow:hidden;
+    overscroll-behavior:none;
     touch-action:none;
     user-select:none;
+    -webkit-user-select:none;
+    -webkit-touch-callout:none;
+    -webkit-tap-highlight-color:transparent;
 }
 
 body{
@@ -89,18 +93,84 @@ h1{
     background:#000c;
     gap:.6em;
     line-height:1.4;
-
     overflow-y:auto;
     padding:2rem;
+    touch-action:pan-y;   /* permite hacer scroll con el dedo en CONTROLES */
 }
 
+.box h2{
+    margin:.4em 0 0;
+    font-size:1.1em;
+}
+
+.box p{
+    margin:0;
+}
+
+/* ---------- controles táctiles ---------- */
 #tc{
     display:none;
     position:fixed;
     left:0;
     right:0;
-    bottom:10px;
+    bottom:0;
     justify-content:space-between;
-    padding:0 14px;
+    align-items:flex-end;
+    padding:0 max(18px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
     z-index:5;
+    pointer-events:none;    /* el contenedor no tapa el juego, solo los botones */
+}
+
+#tc .dir{
+    display:flex;
+    gap:clamp(12px,3vmin,28px);
+}
+
+#tc button{
+    --s:clamp(64px,20vmin,110px);
+    width:var(--s);
+    height:var(--s);
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:calc(var(--s)*.42);
+    letter-spacing:0;
+    line-height:1;
+    border-radius:50%;
+    background:#ffffff26;
+    color:var(--fg);
+    border:2px solid #ffffff80;
+    pointer-events:auto;
+    touch-action:none;
+    transition:transform .06s;
+}
+
+#tc button:hover{
+    background:#ffffff26;   /* en táctil :hover se queda "pegado", lo anulamos */
+    color:var(--fg);
+}
+
+#tc button.down{
+    background:var(--ac);
+    color:#111;
+    border-color:var(--ac);
+    transform:scale(.93);
+}
+
+/* móvil en vertical: pedimos girar el dispositivo */
+@media (orientation:portrait) and (pointer:coarse) and (max-width:600px){
+    body::after{
+        content:"Gira el móvil para jugar ↻";
+        position:fixed;
+        inset:0;
+        z-index:20;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:2rem;
+        text-align:center;
+        font-size:1.5rem;
+        background:var(--bg);
+    }
 }
