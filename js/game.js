@@ -1007,7 +1007,20 @@ addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
-// el tamaño de letra de los menús depende del ancho del juego
-const fit = () => { $('wrap').style.fontSize = ($('wrap').clientWidth / 960 * 20) + 'px'; };
+// ajusta el juego al área que de verdad se ve (descontando las barras del navegador)
+// y recalcula el tamaño de letra de los menús, que depende del ancho del juego
+function fit() {
+  const vv = window.visualViewport;
+  const h = Math.floor(Math.min(innerHeight, vv ? vv.height : innerHeight));
+  const w = Math.floor(Math.min(innerWidth, vv ? vv.width : innerWidth));
+  document.documentElement.style.height = h + 'px';
+  document.body.style.height = h + 'px';
+  const wrap = $('wrap');
+  wrap.style.width = Math.min(w, h * 16 / 9) + 'px';
+  wrap.style.fontSize = (wrap.clientWidth / 960 * 20) + 'px';
+  scrollTo(0, 0);
+}
 addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 250));   // iOS tarda en actualizar el tamaño
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
 fit();
