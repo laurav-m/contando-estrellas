@@ -1,3 +1,7 @@
+// CONTANDO ESTRELLAS
+// Juego de plataformas 2D hecho con canvas, sin librerías.
+// 5 niveles: Roto, Rayito de luz, Si fuera por mí, Fugaz y Contando estrellas.
+
 const $ = id => document.getElementById(id);
 const canvas = $('c');
 const g = canvas.getContext('2d');
@@ -334,8 +338,19 @@ function again() {
   show(null);
 }
 
+// en móvil/tablet pedimos pantalla completa para que desaparezca la barra del navegador
+// (iPhone no lo permite: ahí hay que usar "Añadir a pantalla de inicio")
+function goFullscreen() {
+  if (!isTouch || document.fullscreenElement) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) { /* si no deja, seguimos igual */ }
+}
+
 function play() {
   initAudio();
+  goFullscreen();
   stars = 0;
   lives = 3;
   loadLevel(0);
