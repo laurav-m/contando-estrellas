@@ -1,7 +1,3 @@
-// CONTANDO ESTRELLAS
-// Juego de plataformas 2D hecho con canvas, sin librerías.
-// 5 niveles: Roto, Rayito de luz, Si fuera por mí, Fugaz y Contando estrellas.
-
 const $ = id => document.getElementById(id);
 const canvas = $('c');
 const g = canvas.getContext('2d');
@@ -237,20 +233,23 @@ function loadLevel(i) {
       let y = 420 + Math.sin(j * .8) * (i ? 55 : 70);
       const kind = i ? 'bush' : (j % 3 == 1 ? 'glass' : 'chain');
       x += 95;
-      if (i && j >= 13 && j <= 15) y = 420;   // tramo plano antes y después de la bifurcación
+      if (i && j >= 14 && j <= 15) y = 420;   // tramo plano después de la bifurcación
+      if (i && j == 13) y = 360;              // plataforma de salida, un poco más alta
 
       if (i && j == 14) {
-        // los dos arbustos: uno es el correcto y el otro te cuesta una vida
+        // bifurcación: el arbusto de abajo se alcanza bajando andando desde la plataforma anterior
+        // (sin saltar) y el de arriba está más alto, así que hay que saltar. Uno de los dos es el
+        // equivocado y te cuesta una vida.
         fork = { x, shown: false };
-        addPlatform({ x, y: 330, w, k: 'bush', opt: 1, fake: !swap,
+        addPlatform({ x, y: 290, w, k: 'bush', opt: 1, fake: !swap,
           lab: swap ? ['Rayito de luz'] : ['Esas noches contigo'] });
-        addPlatform({ x, y: 420, w, k: 'bush', opt: 1, fake: swap,
+        addPlatform({ x: x - 95, y: 420, w: w + 95, k: 'bush', opt: 1, fake: swap,
           lab: swap ? ['Esas noches contigo'] : ['Rayito de luz'] });
       } else {
         addPlatform({ x, y, w, k: kind });
       }
 
-      if (j % 2 == 0) pickups.push({ x: x + w / 2, y: y - (i && j == 14 ? 48 : 55) });
+      if (j % 2 == 0) pickups.push({ x: x + w / 2, y: y - 55 });
       if (j % 9 == 0) checkpoints.push({ x: x + w / 2, y });
       lastX = x + w / 2; lastY = y;
       x += w;
